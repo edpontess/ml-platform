@@ -162,7 +162,30 @@ def predict(payload: PredictionRequest, request: Request):
 
     start_time = time.perf_counter()
 
-    prediction = int(model.predict(X)[0])
+    try:
+        prediction = int(model.predict(X)[0])
+
+        if prediction not in ACTIVITY_LABELS:
+            raise ValueError("Model returned an unknown activity class")
+
+    except Exception as exc:
+        inference_duration_ms = round(
+            (time.perf_counter() - start_time) * 1000,
+            2,
+        )
+
+        logger.exception(
+            "Model inference failed",
+            extra={
+                "event": "model_inference_failed",
+                "duration_ms": inference_duration_ms,
+            },
+        )
+
+        raise HTTPException(
+            status_code=500,
+            detail="Model inference failed",
+        ) from exc
 
     inference_duration_ms = round(
         (time.perf_counter() - start_time) * 1000,
@@ -176,12 +199,6 @@ def predict(payload: PredictionRequest, request: Request):
             "duration_ms": inference_duration_ms,
         },
     )
-
-    if prediction not in ACTIVITY_LABELS:
-        raise HTTPException(
-            status_code=500,
-            detail="Model returned an unknown activity class",
-        )
 
     return PredictionResponse(
         prediction=prediction,

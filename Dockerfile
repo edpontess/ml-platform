@@ -21,4 +21,4 @@ ENV MODEL_URI=/app/models/champion
 
 EXPOSE 8000
 
-CMD ["uvicorn", "ml_platform.api:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["uvicorn", "ml_platform.api:app", "--host", "0.0.0.0", "--port", "8000", "--no-access-log"]
